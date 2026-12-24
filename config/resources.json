@@ -1,0 +1,26 @@
+[
+  {
+    "id": "res_local_8001",
+    "type": "comfyui",
+    "url": "http://127.0.0.1:8001",
+    "traits": "로컬 기본 ComfyUI",
+    "enabled": true
+  },
+  {
+    "id": "res_runninghub",
+    "type": "runninghub",
+    "url": "https://www.runninghub.ai",
+    "traits": "클라우드 GPU (가입 후 API 키 입력 시 즉시 사용)",
+    "enabled": false,
+    "workflow_ids": {
+      "api_asset_video_depth.json": "2136148367725072386",
+      "api_voice_h3_0.1mp_10step.json": "2135846466475372545",
+      "api_r2v_draft_0.2mp_2step.json": "2135843620677857282",
+      "api_r2v_hd_0.5mp_8plus2.json": "2135846282097963009",
+      "api_video_relayvsr_2x.json": "2135826631763021825",
+      "api_audio_ace_music_flash.json": "2135826591012249602",
+      "api_asset_t2i_ideogram46.json": "2135989750448754690",
+      "api_asset_edit_ideogram46.json": "2135989865389461505"
+    }
+  }
+]

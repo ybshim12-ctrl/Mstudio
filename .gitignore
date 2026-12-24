@@ -1,0 +1,19 @@
+# Runtime & user-specific data (works, media, sources, personal API keys & servers)
+data/
+dist/
+
+# Local LAN benchmark / test directory
+테스트/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated RunningHub upload intermediates
+tools/rh_workflows/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*.log

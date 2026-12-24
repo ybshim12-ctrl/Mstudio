@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mstudio</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="MStudio Agent API Specification">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><img src="/static/icon.svg" alt=""><span>Mstudio <small class="muted">0.1.3</small></span></a>
+  <div class="devices"><span class="dev"><span class="dot" id="powerDot"></span><span id="powerText"></span></span><span class="dev" id="saveBox" hidden><span class="dot" id="saveDot"></span><span id="saveText"></span></span></div>
+  <button id="quitBtn" class="ghost small">종료</button>
+</header>
+<main id="main"></main>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

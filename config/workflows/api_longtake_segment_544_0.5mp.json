@@ -1,0 +1,735 @@
+{
+  "10": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "MiniMax-H3_DenoMix_ref2va_pruned_int8_v3.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "12": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "13": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "14": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "21": {
+    "class_type": "DenoResolutionSetup",
+    "inputs": {
+      "mode": "Preset Ratio",
+      "ratio_preset": "16:9",
+      "megapixels": 0.5,
+      "width": 960,
+      "height": 544,
+      "divisible_by": "32",
+      "resize_method": "Center Crop (Fill)",
+      "interpolation": "lanczos",
+      "crop_x": 0.5,
+      "crop_y": 0.5,
+      "crop_zoom": 1.0
+    }
+  },
+  "22": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 10.0
+    }
+  },
+  "24": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 1
+    }
+  },
+  "26": {
+    "class_type": "DenoPromptText",
+    "inputs": {
+      "text": "### Segment 1\n\n\n### Segment 2\n\n"
+    }
+  },
+  "29": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 1
+    }
+  },
+  "33": {
+    "class_type": "PrimitiveString",
+    "inputs": {
+      "value": "longtake/latents"
+    }
+  },
+  "42": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1, 0.972972972973, 0.923076923077, 0.8, 0.571428571429, 0.333333333333, 0"
+    }
+  },
+  "43": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "lcm"
+    }
+  },
+  "50": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "0.571428571429, 0"
+    }
+  },
+  "11": {
+    "class_type": "ModelAttentionBackend",
+    "inputs": {
+      "attention": "comfy kitchen attention",
+      "model": [
+        "10",
+        0
+      ]
+    }
+  },
+  "23": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+      "values.a": [
+        "22",
+        0
+      ]
+    }
+  },
+  "25": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "a + 100",
+      "values.a": [
+        "24",
+        0
+      ]
+    }
+  },
+  "44": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "24",
+        0
+      ]
+    }
+  },
+  "80": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "a - 1",
+      "values.a": [
+        "29",
+        0
+      ]
+    }
+  },
+  "81": {
+    "class_type": "StringFormat",
+    "inputs": {
+      "f_string": "(?ms)^###[ \\t]*Segment[ \\t]+0*{a}[ \\t]*$(.*?)(?=^###[ \\t]*Segment\\b|\\Z)",
+      "values.a": [
+        "29",
+        0
+      ]
+    }
+  },
+  "90": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "26",
+        0
+      ],
+      "regex_pattern": "(?m)^[ \\t]*pictures[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
+      "mode": "All Groups",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "group_index": 1
+    }
+  },
+  "93": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "33",
+        0
+      ],
+      "string_b": "clip",
+      "delimiter": "/"
+    }
+  },
+  "94": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "a > 1",
+      "values.a": [
+        "29",
+        0
+      ]
+    }
+  },
+  "31": {
+    "class_type": "MiniMaxH3MotionContextLoadLatent",
+    "inputs": {
+      "latent_path": [
+        "33",
+        0
+      ],
+      "clip_index": [
+        "80",
+        1
+      ],
+      "stock_format": false,
+      "folder": "output"
+    }
+  },
+  "40": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "lora_name": "pika_h3_flex_ref2va_v1_avg_rank_55_bf16.safetensors",
+      "strength_model": 1.0,
+      "model": [
+        "11",
+        0
+      ]
+    }
+  },
+  "51": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "25",
+        1
+      ]
+    }
+  },
+  "82": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "26",
+        0
+      ],
+      "regex_pattern": [
+        "81",
+        0
+      ],
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "group_index": 1
+    }
+  },
+  "91": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "90",
+        0
+      ],
+      "regex_pattern": "[ \\t]*[,;][ \\t]*",
+      "replace": "\n",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    }
+  },
+  "41": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "shift_video": 12,
+      "shift_audio": 3,
+      "model": [
+        "40",
+        0
+      ]
+    }
+  },
+  "83": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "82",
+        0
+      ],
+      "regex_pattern": "(?m)^[ \\t]*pictures[ \\t]*:.*$",
+      "replace": "",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    }
+  },
+  "85": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "82",
+        0
+      ],
+      "regex_pattern": "(?m)^[ \\t]*pictures[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
+      "mode": "First Group",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "group_index": 1
+    }
+  },
+  "84": {
+    "class_type": "StringTrim",
+    "inputs": {
+      "string": [
+        "83",
+        0
+      ],
+      "mode": "Both"
+    }
+  },
+  "86": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "85",
+        0
+      ],
+      "regex_pattern": "[.^$*+?()\\[\\]{}|\\\\]",
+      "replace": "\\\\\\g<0>",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    }
+  },
+  "87": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "86",
+        0
+      ],
+      "regex_pattern": "[ \\t]*[,;][ \\t]*",
+      "replace": "|",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    }
+  },
+  "88": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "87",
+        0
+      ],
+      "regex_pattern": "\\A\\Z",
+      "replace": ".*",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    }
+  },
+  "89": {
+    "class_type": "StringFormat",
+    "inputs": {
+      "f_string": "(?mi)^[ \\t]*(?:{a})[ \\t]*$",
+      "values.a": [
+        "88",
+        0
+      ]
+    }
+  },
+  "92": {
+    "class_type": "RegexReplace",
+    "inputs": {
+      "string": [
+        "91",
+        0
+      ],
+      "regex_pattern": [
+        "89",
+        0
+      ],
+      "replace": "",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    }
+  },
+  "20": {
+    "class_type": "DenoMiniMaxH3ReferenceImageLoader",
+    "inputs": {
+      "image_paths": "",
+      "disabled_image_paths": [
+        "92",
+        0
+      ],
+      "audio_sources": "[]"
+    }
+  },
+  "27": {
+    "class_type": "DenoMiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "prompt": [
+        "84",
+        0
+      ],
+      "width": [
+        "21",
+        1
+      ],
+      "height": [
+        "21",
+        2
+      ],
+      "length": [
+        "23",
+        1
+      ],
+      "ref_image_size": "match",
+      "clip": [
+        "12",
+        0
+      ],
+      "vae": [
+        "13",
+        0
+      ],
+      "audio_vae": [
+        "14",
+        0
+      ],
+      "ref_images": [
+        "20",
+        0
+      ]
+    }
+  },
+  "28": {
+    "class_type": "DenoTextEncoderUnload",
+    "inputs": {
+      "positive_conditioning": [
+        "27",
+        0
+      ],
+      "text_encoder": [
+        "12",
+        0
+      ]
+    }
+  },
+  "45": {
+    "class_type": "MiniMaxH3MotionContext",
+    "inputs": {
+      "context_length": "22",
+      "audio_context_length": 18,
+      "conditioning": [
+        "28",
+        0
+      ],
+      "vae": [
+        "13",
+        0
+      ],
+      "latent": [
+        "27",
+        1
+      ],
+      "context_latent": [
+        "31",
+        0
+      ],
+      "audio_vae": [
+        "14",
+        0
+      ]
+    }
+  },
+  "52": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "95",
+        0
+      ],
+      "conditioning": [
+        "28",
+        0
+      ]
+    }
+  },
+  "46": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "95",
+        0
+      ],
+      "conditioning": [
+        "45",
+        0
+      ]
+    }
+  },
+  "47": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "44",
+        0
+      ],
+      "guider": [
+        "46",
+        0
+      ],
+      "sampler": [
+        "43",
+        0
+      ],
+      "sigmas": [
+        "42",
+        0
+      ],
+      "latent_image": [
+        "27",
+        1
+      ]
+    }
+  },
+  "53": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "51",
+        0
+      ],
+      "guider": [
+        "52",
+        0
+      ],
+      "sampler": [
+        "43",
+        0
+      ],
+      "sigmas": [
+        "50",
+        0
+      ],
+      "latent_image": [
+        "47",
+        1
+      ]
+    }
+  },
+  "54": {
+    "class_type": "MiniMaxH3RefineBlend",
+    "inputs": {
+      "hold_frames": [
+        "45",
+        1
+      ],
+      "blend_frames": 22,
+      "audio": "original",
+      "use_refine": [
+        "94",
+        2
+      ],
+      "clip_index": [
+        "80",
+        1
+      ],
+      "original": [
+        "47",
+        1
+      ],
+      "refined": [
+        "53",
+        1
+      ]
+    }
+  },
+  "55": {
+    "class_type": "MiniMaxH3JoinMatch",
+    "inputs": {
+      "strength": 1,
+      "context_length": [
+        "45",
+        1
+      ],
+      "min_excess": 1.5,
+      "match_spread": true,
+      "min_excess_spread": 1.5,
+      "match_detail": true,
+      "min_excess_detail": 1.5,
+      "tuning": "auto",
+      "samples": [
+        "54",
+        0
+      ],
+      "context_latent": [
+        "31",
+        0
+      ]
+    }
+  },
+  "32": {
+    "class_type": "MiniMaxH3MotionContextSaveLatent",
+    "inputs": {
+      "filename_prefix": [
+        "93",
+        0
+      ],
+      "clip_index": [
+        "29",
+        0
+      ],
+      "latent": [
+        "55",
+        0
+      ]
+    }
+  },
+  "60": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "55",
+        0
+      ],
+      "vae": [
+        "13",
+        0
+      ]
+    }
+  },
+  "61": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "55",
+        0
+      ],
+      "vae": [
+        "14",
+        0
+      ]
+    }
+  },
+  "62": {
+    "class_type": "MiniMaxH3MotionContextTrim",
+    "inputs": {
+      "trim_frames": [
+        "45",
+        1
+      ],
+      "fps": 24,
+      "match_tail": true,
+      "images": [
+        "60",
+        0
+      ],
+      "audio": [
+        "61",
+        0
+      ]
+    }
+  },
+  "70": {
+    "class_type": "RegexExtract",
+    "inputs": {
+      "string": [
+        "32",
+        0
+      ],
+      "regex_pattern": "[^\\\\/]+(?=\\.safetensors$)",
+      "mode": "First Match",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "group_index": 1
+    }
+  },
+  "63": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 24,
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "images": [
+        "62",
+        0
+      ],
+      "audio": [
+        "62",
+        1
+      ]
+    }
+  },
+  "71": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": "Deno_MiniMax_H3/Longtake/544_",
+      "string_b": [
+        "70",
+        0
+      ],
+      "delimiter": ""
+    }
+  },
+  "64": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": [
+        "71",
+        0
+      ],
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "63",
+        0
+      ]
+    }
+  },
+  "95": {
+    "class_type": "H3MemoryOptimization",
+    "inputs": {
+      "fused_qkv": "auto",
+      "mlp_memory": "auto",
+      "chunk_rows": 2048,
+      "preserve_precision": true,
+      "precision_mode": "Preserve native",
+      "qkv_streaming_mode": "Forced",
+      "embedding_memory_mode": "Auto",
+      "kitchen_v_memory_mode": "Lower VRAM (slower)",
+      "model": [
+        "41",
+        0
+      ]
+    }
+  }
+}
