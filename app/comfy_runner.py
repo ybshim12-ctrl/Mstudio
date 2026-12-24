@@ -219,6 +219,92 @@ def _mux_audio_from_source(video_bytes: bytes, src_video_path: Path) -> bytes:
     return video_bytes
 
 
+def _probe_video_geom(path: Path) -> tuple[int, int, float]:
+    """Return (width, height, fps) via ffprobe, or (0, 0, 0.0) on failure."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        ff = shutil.which("ffmpeg")
+        if ff:
+            cand = Path(ff).with_name("ffprobe.exe" if os.name == "nt" else "ffprobe")
+            if cand.exists():
+                ffprobe = str(cand)
+    if not ffprobe:
+        return 0, 0, 0.0
+    try:
+        r = subprocess.run(
+            [
+                ffprobe, "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=width,height,r_frame_rate",
+                "-of", "csv=p=0", str(path),
+            ],
+            capture_output=True, text=True, timeout=15,
+            creationflags=0x08000000 if os.name == "nt" else 0,
+        )
+        parts = [p.strip() for p in (r.stdout or "").strip().split(",")]
+        if len(parts) >= 2:
+            w, h = int(parts[0]), int(parts[1])
+            fps = 0.0
+            if len(parts) >= 3 and parts[2]:
+                if "/" in parts[2]:
+                    num, _, den = parts[2].partition("/")
+                    d = float(den) if float(den) != 0 else 1.0
+                    fps = float(num) / d
+                else:
+                    fps = float(parts[2])
+            return w, h, fps
+    except Exception:
+        pass
+    return 0, 0, 0.0
+
+
+def _prepare_depth_input_video(
+    src_video_path: Path,
+    orig_name: str,
+    max_short_side: int = 544,
+    target_fps: int = 24,
+) -> tuple[bytes, str]:
+    """Downscale reference video before Depth upload (short side <= 544px, 24fps, no audio).
+
+    Keeps original file untouched (for audio muxing) and safely falls back to original bytes
+    if ffmpeg is unavailable or already within target size.
+    """
+    ff = shutil.which("ffmpeg")
+    if not ff or not src_video_path.exists():
+        return src_video_path.read_bytes(), orig_name
+    w, h, fps = _probe_video_geom(src_video_path)
+    ext = os.path.splitext(orig_name)[1].lower()
+    if w > 0 and h > 0 and min(w, h) <= max_short_side and (fps <= 0 or fps <= target_fps + 0.5) and ext == ".mp4":
+        return src_video_path.read_bytes(), orig_name
+    vf = (
+        f"scale=w='if(gt(iw,ih),trunc({max_short_side}*iw/ih/32)*32,{max_short_side})'"
+        f":h='if(gt(iw,ih),{max_short_side},trunc({max_short_side}*ih/iw/32)*32)'"
+    )
+    stem = os.path.splitext(os.path.basename(orig_name or src_video_path.name))[0] or "ref"
+    out_name = f"{stem}_{max_short_side}p.mp4"
+    try:
+        with tempfile.TemporaryDirectory(prefix="mstudio_depth_in_") as td:
+            out_path = Path(td) / out_name
+            r = subprocess.run(
+                [
+                    ff, "-y", "-v", "error",
+                    "-i", str(src_video_path),
+                    "-vf", vf,
+                    "-r", str(target_fps),
+                    "-an",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                    str(out_path),
+                ],
+                capture_output=True, text=True, timeout=120,
+                creationflags=0x08000000 if os.name == "nt" else 0,
+            )
+            if r.returncode == 0 and out_path.exists() and out_path.stat().st_size > 0:
+                return out_path.read_bytes(), out_name
+    except Exception:
+        pass
+    return src_video_path.read_bytes(), orig_name
+
+
 class ComfyRunner:
     def __init__(
         self,
@@ -602,7 +688,8 @@ class ComfyRunner:
                 if not found_vid:
                     raise RuntimeError("Depth 변환에 필요한 원본 레퍼런스 비디오를 찾을 수 없어요.")
                 src_vid_path = found_vid[0]
-                up = runninghub.upload_file(srv["api_key"], found_vid[0].read_bytes(), found_vid[1], file_type="video", base_url=srv["url"])
+                up_bytes, up_name = _prepare_depth_input_video(found_vid[0], found_vid[1])
+                up = runninghub.upload_file(srv["api_key"], up_bytes, up_name, file_type="video", base_url=srv["url"])
                 node_info = [
                     {"nodeId": "1", "fieldName": "video", "fieldValue": up["fileName"]},
                     {"nodeId": "3", "fieldName": "filename_prefix", "fieldValue": prefix},
@@ -801,7 +888,8 @@ class ComfyRunner:
             if not found_vid:
                 raise RuntimeError("Depth 변환에 필요한 원본 레퍼런스 비디오를 찾을 수 없어요.")
             src_vid_path = found_vid[0]
-            up_vid = _comfy_upload(server_url, found_vid[1], found_vid[0].read_bytes())
+            up_bytes, up_name = _prepare_depth_input_video(found_vid[0], found_vid[1])
+            up_vid = _comfy_upload(server_url, up_name, up_bytes)
             wf["1"]["inputs"]["video"] = up_vid
             wf["3"]["inputs"]["filename_prefix"] = prefix
             wf = comfy_adapt.prefer_tensorrt_depth(server_url, wf)
